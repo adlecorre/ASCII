@@ -27,13 +27,16 @@ phrase ──► dictionnaire d'options ──► mots-clés FR/EN ──┐
    travail, avec une barre de progression en octets réels.
 4. **Mélange** : 35 % mots-clés, 65 % sens, réglé sur un jeu de requêtes test.
 
-La qualité est mesurée par Vitest sur 25 requêtes test (`src/search/fixtures.ts`) :
+La qualité est mesurée par Vitest (`src/search/fixtures.ts`) sur deux jeux de requêtes :
 
-| Méthode         | Bonne réponse en tête |
-| --------------- | --------------------- |
-| Mots-clés seuls | 24 / 25               |
-| Sens seul (e5)  | 23 / 25               |
-| Hybride         | 24 / 25               |
+| Méthode         | 25 requêtes de réglage | 15 requêtes de contrôle |
+| --------------- | ---------------------- | ----------------------- |
+| Mots-clés seuls | 24 / 25                | 11 / 15                 |
+| Hybride         | 24 / 25                | 12 / 15                 |
+
+Les requêtes de réglage ont servi à choisir les poids et les synonymes : leur score est optimiste.
+Les requêtes de contrôle ont été écrites ensuite et ne servent jamais à régler quoi que ce soit ;
+c'est le chiffre à retenir (bonne réponse en tête 4 fois sur 5).
 
 Le modèle a été choisi après comparaison avec `paraphrase-multilingual-MiniLM-L12-v2` (même
 taille, 20 / 25) : `node scripts/eval-models.ts`.

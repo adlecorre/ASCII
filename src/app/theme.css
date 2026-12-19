@@ -57,6 +57,15 @@
     linear-gradient(#3c95e0, #6cb6ee 55%, #b5dcf7);
   background-attachment: fixed;
 }
+/* Photo choisie (voir wallpaper.ts) : remplace le dégradé, version portrait sur écran haut. */
+:root.aero.photo {
+  background: var(--wp-landscape) center / cover fixed #6cb6ee;
+}
+@media (orientation: portrait) {
+  :root.aero.photo {
+    background-image: var(--wp-portrait);
+  }
+}
 /* Texte blanc posé sur le ciel : un fond sombre garantit le contraste quel que soit le dégradé. */
 :root.aero .mobile-head .tray {
   background: rgb(16 36 58 / 0.55);

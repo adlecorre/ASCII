@@ -36,3 +36,42 @@ export const FIXTURES: { q: string; ok: string[] }[] = [
   },
   { q: 'voyage vers les étoiles à toute vitesse', ok: ['hyperspace-jump', 'starfield-warp'] },
 ]
+
+// Requêtes de contrôle, écrites après le réglage et jamais utilisées pour régler poids ou synonymes :
+// leur score mesure honnêtement la recherche sur des formulations nouvelles. Ne pas régler dessus.
+export const HELDOUT: { q: string; ok: string[] }[] = [
+  {
+    q: 'des éléphants qui boivent dans la savane',
+    ok: ['elephants-at-waterhole', 'savanna-sunset'],
+  },
+  { q: 'Venise et ses gondoles', ok: ['venice-gondola-canal', 'canal-golden-hour'] },
+  { q: 'une tornade dans la plaine', ok: ['tornado'] },
+  { q: 'les toits de Paris', ok: ['paris-rooftops', 'paris-rooftops-dusk'] },
+  { q: 'un astronaute qui flotte dans l’espace', ok: ['tethered-astronaut'] },
+  { q: 'un champ de tulipes avec un moulin', ok: ['tulip-fields-windmill'] },
+  { q: 'des lanternes qui s’envolent sur la rivière', ok: ['river-lantern-festival'] },
+  { q: 'une pieuvre au fond de la mer', ok: ['octopus', 'underwater-reef'] },
+  { q: 'la pluie qui coule sur une vitre', ok: ['rainy-window'] },
+  { q: 'des chiffres verts qui tombent comme dans un film de hackers', ok: ['matrix-rain'] },
+  { q: 'un hibou sur une branche', ok: ['owl-blink'] },
+  { q: 'Londres et son bus rouge', ok: ['thames-clock-tower', 'tower-bridge-lift'] },
+  {
+    q: 'une soirée d’été au bord de l’eau',
+    ok: ['fireflies', 'stilt-village-sunset', 'ripple-pond'],
+  },
+  {
+    q: 'quelque chose de mathématique et hypnotique',
+    ok: [
+      'mandelbrot-zoom',
+      'julia-set',
+      'kaleidoscope',
+      'clifford-attractor',
+      'lorenz-attractor',
+      'spirograph',
+    ],
+  },
+  {
+    q: 'une ambiance de fin du monde',
+    ok: ['volcano-eruption', 'lava-meets-ocean', 'lightning-storm', 'tornado'],
+  },
+]

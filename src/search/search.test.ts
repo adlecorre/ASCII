@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { FIXTURES } from './fixtures.ts'
+import { FIXTURES, HELDOUT } from './fixtures.ts'
 import { combine, semanticScores } from './hybrid.ts'
 import { indexPieces, searchKeywords } from './keywords.ts'
 import { DIM, type Piece } from './model.ts'
@@ -8,6 +8,7 @@ import { extractOptions } from './options.ts'
 
 const pieces: Piece[] = JSON.parse(readFileSync('public/index/pieces.json', 'utf8'))
 const index = indexPieces(pieces)
+const HY_FIRST = 12
 
 describe('extractOptions', () => {
   it('retire le jeu de caractères de la requête', () => {
@@ -42,6 +43,29 @@ describe('searchKeywords', () => {
       misses.map((m) => m.q),
     )
     expect(FIXTURES.length - misses.length).toBeGreaterThanOrEqual(24)
+  })
+})
+
+describe('requêtes de contrôle (jamais utilisées pour le réglage)', () => {
+  const rd = (f: string) => {
+    const b = readFileSync(f)
+    return new Int8Array(b.buffer, b.byteOffset, b.length)
+  }
+  const P = rd('public/index/embeddings.bin')
+  const Q = rd('src/search/heldout.vec.bin')
+  const ids = pieces.map((p) => p.id)
+  const score = (top: (q: string, f: number) => string) =>
+    HELDOUT.filter(({ q, ok }, f) => ok.includes(top(q, f))).length
+
+  it('mesure mots-clés et hybride sur des formulations nouvelles', () => {
+    const kw = score((q) => searchKeywords(index, q)[0]?.id)
+    const hy = score((q, f) => {
+      const qv = Array.from(Q.subarray(f * DIM, (f + 1) * DIM), (x) => x / 127)
+      return combine(ids, searchKeywords(index, q), semanticScores(P, qv))[0].id
+    })
+    console.log(`contrôle : mots-clés ${kw}/${HELDOUT.length}, hybride ${hy}/${HELDOUT.length}`)
+    // Garde-fou contre les régressions, fixé au score mesuré la première fois.
+    expect(hy).toBeGreaterThanOrEqual(HY_FIRST)
   })
 })
 

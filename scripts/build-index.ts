@@ -3,7 +3,7 @@
 //         npm run index -- --embed (métadonnées + embeddings, télécharge le modèle)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { FIXTURES } from '../src/search/fixtures.ts'
+import { FIXTURES, HELDOUT } from '../src/search/fixtures.ts'
 import { DIM, MODEL, passage, query } from '../src/search/model.ts'
 
 const PIECES = 'node_modules/ascii-magic-art/pieces/'
@@ -82,5 +82,6 @@ if (!process.argv.includes('--embed')) {
   writeFileSync('public/index/embeddings.bin', await encode(entries.map(passage)))
   // Vecteurs des requêtes test : Vitest mesure la recherche hybride sans charger le modèle.
   writeFileSync('src/search/fixtures.vec.bin', await encode(FIXTURES.map((f) => query(f.q))))
+  writeFileSync('src/search/heldout.vec.bin', await encode(HELDOUT.map((f) => query(f.q))))
   console.log('embeddings écrits')
 }

@@ -18,6 +18,7 @@
   import Favorites from './Favorites.svelte'
   import { Searcher } from './searcher.svelte.ts'
   import Thumb from './Thumb.svelte'
+  import { WALLPAPER } from './wallpaper.ts'
   import Window from './Window.svelte'
 
   const DEFAULT = 'aurora-cabin-snowfall'
@@ -58,7 +59,19 @@
   )
 
   $effect(() => {
-    document.documentElement.classList.toggle('aero', aero)
+    const root = document.documentElement
+    root.classList.toggle('aero', aero)
+    if (WALLPAPER) {
+      root.classList.add('photo')
+      root.style.setProperty(
+        '--wp-landscape',
+        `url('${import.meta.env.BASE_URL}${WALLPAPER.landscape}')`,
+      )
+      root.style.setProperty(
+        '--wp-portrait',
+        `url('${import.meta.env.BASE_URL}${WALLPAPER.portrait}')`,
+      )
+    }
     localStorage.setItem('atelier-aero', aero ? '1' : '0')
   })
   // L'URL suit l'œuvre affichée : copier la barre d'adresse suffit pour partager.

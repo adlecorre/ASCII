@@ -1,6 +1,7 @@
 <script lang="ts">
   import license from 'ascii-magic-art/LICENSE?raw'
   import Dialog from './Dialog.svelte'
+  import { WALLPAPER } from './wallpaper.ts'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
 </script>
@@ -30,7 +31,11 @@
   <ul>
     <li>Polices Nunito et JetBrains Mono (SIL Open Font License), hébergées avec le site.</li>
     <li>Export GIF : gifenc (MIT).</li>
-    <li>Fond d’écran du mode Aero : dégradé dessiné en CSS, sans photo.</li>
+    <li>
+      Fond d’écran du mode Aero :
+      {#if WALLPAPER}<a href={WALLPAPER.href}>{WALLPAPER.credit}</a>{:else}dégradé dessiné en CSS,
+        sans photo.{/if}
+    </li>
   </ul>
 
   <h3>Mentions légales</h3>
