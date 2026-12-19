@@ -57,6 +57,11 @@
     linear-gradient(#3c95e0, #6cb6ee 55%, #b5dcf7);
   background-attachment: fixed;
 }
+/* Texte blanc posé sur le ciel : un fond sombre garantit le contraste quel que soit le dégradé. */
+:root.aero .mobile-head .tray {
+  background: rgb(16 36 58 / 0.55);
+  border-radius: 999px;
+}
 :root.aero .window,
 :root.aero dialog {
   backdrop-filter: blur(10px);
