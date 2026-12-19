@@ -1,0 +1,134 @@
+/* Mode sobre (par défaut) : la mise en page du bureau, sans fond photo ni brillances. */
+:root {
+  --accent: #1477cc;
+  --focus: #0b5cad;
+  --ink: #10243a;
+  --mute: #4a5d73;
+  --line: #b8cbe0;
+  --glass: #ffffff;
+  --glass-solid: #ffffff;
+  --titlebar: #eaf2fa;
+  --field: #ffffff;
+  --field-shadow: none;
+  --screen: #0b0d12;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgb(16 36 58 / 0.12);
+  --label-bg: #dce8f4;
+  --label-ink: #10243a;
+  --head-ink: #10243a;
+  --button: #f3f7fb;
+  --primary: #1477cc;
+  --taskbar: #1d5fae;
+  --taskbar-line: #164c8c;
+  --task: rgb(255 255 255 / 0.12);
+  --start: #2f8f3a;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: light;
+  background: #e6eef6;
+  color: var(--ink);
+  font:
+    16px/1.4 'Nunito Variable',
+    Nunito,
+    system-ui,
+    sans-serif;
+}
+
+/* Mode Aero : verre bleuté, barres brillantes, ciel et colline. */
+:root.aero {
+  --glass: rgb(255 255 255 / 0.78);
+  --glass-solid: rgb(244 249 255 / 0.97);
+  --titlebar: linear-gradient(#ffffffee, #d6e9fbcc 55%, #c3def8cc);
+  --line: rgb(255 255 255 / 0.9);
+  --field: linear-gradient(#ffffff, #eef6ff);
+  --field-shadow: inset 0 2px 4px rgb(16 60 110 / 0.15);
+  --shadow: 0 8px 28px rgb(10 50 100 / 0.28), inset 0 1px 0 #fff;
+  --label-bg: #2c5d86;
+  --label-ink: #ffffff;
+  --head-ink: #ffffff;
+  --button: linear-gradient(#ffffff, #e2effb);
+  --primary: linear-gradient(#5db3f5, #1477cc 50%, #0d5fae);
+  --taskbar: linear-gradient(#3b8ae6, #2166c9 45%, #1a56b4);
+  --taskbar-line: #6aa8f0;
+  --start: linear-gradient(#5ec35a, #33a02f 45%, #23862a);
+  background:
+    radial-gradient(ellipse 70% 45% at 22% 108%, #8fd66a, #5fb84a 55%, transparent 56%),
+    radial-gradient(ellipse 80% 40% at 85% 112%, #a5e07c, #6cc052 60%, transparent 61%),
+    radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.55), transparent 35%),
+    linear-gradient(#3c95e0, #6cb6ee 55%, #b5dcf7);
+  background-attachment: fixed;
+}
+:root.aero .window,
+:root.aero dialog {
+  backdrop-filter: blur(10px);
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--button);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+button[aria-pressed='true'],
+button.primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--focus);
+}
+button.primary {
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 20px;
+}
+button.flat {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  min-height: 34px;
+  padding: 0 10px;
+}
+button.flat[aria-pressed='true'] {
+  background: none;
+  color: var(--accent);
+  border-color: transparent;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+a {
+  color: var(--focus);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,3 +1,7 @@
 reference
 package-lock.json
 CLAUDE.md
+.github/modernize
+dist
+src/engine/loaders.gen.ts
+public/index
