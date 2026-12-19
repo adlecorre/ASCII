@@ -40,7 +40,9 @@
 
   <h3>Mentions légales</h3>
   <p>
-    <strong>Éditeur :</strong> [nom et contact de l’éditeur à compléter].<br />
+    <strong>Éditeur :</strong> site personnel de
+    <a href="https://github.com/adlecorre">adlecorre</a>
+    (contact via GitHub).<br />
     <strong>Hébergeur :</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco,
     CA 94107, États-Unis.
   </p>
