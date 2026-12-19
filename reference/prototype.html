@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier ASCII</title>
+<meta name="claude:search" content="Prototype d'un générateur d'art ASCII animé. On combine une scène, une météo, un moment de la journée, une palette, un jeu de caractères et une graine pour obtenir une animation unique, rendue en caractères sur fond noir. Proche des animations ASCII procédurales et des shaders en texte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06070b;--panel:#0e1017;--line:#1c2030;--ink:#e9ecf5;--mute:#8b91a5;--acc:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(28px,4vw,44px)/1.05 Inter,sans-serif;margin:0;letter-spacing:-.02em}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1400px;margin:0 auto;padding:22px 16px 14px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header p{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
+</style>
+<header>
+  <h1>Atelier ASCII</h1>
+  <p>Prototype : chaque combinaison d'options, et chaque graine, donne une animation différente.</p>
+</header>
+
+<style>
+main{max-width:1400px;margin:0 auto;padding:0 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:16/10;max-height:76vh;width:100%}
+@media(max-width:600px){.stage{aspect-ratio:4/5}}
+canvas{display:block;width:100%;height:100%;cursor:pointer}
+.hud{position:absolute;left:12px;bottom:10px;right:12px;display:flex;justify-content:space-between;gap:8px;font:12px/1.4 "JetBrains Mono",monospace;color:#9aa0b4;pointer-events:none;text-shadow:0 0 6px #000}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:16px}
+.grp h2{font:500 13px/1.2 Inter,sans-serif;color:var(--mute);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#141724;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--acc);color:#0a0a0a;border-color:var(--acc);font-weight:600}
+.chips button .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.row{display:flex;gap:8px;align-items:center}
+.row label{font-size:14px;color:var(--mute);width:72px;flex:none}
+input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+.seed input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#141724;padding:0 12px;font:16px "JetBrains Mono",monospace}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#141724;cursor:pointer;white-space:nowrap}
+.big{width:100%;background:var(--acc);color:#0a0a0a;border:0;font-weight:700;font-size:16px}
+.count{font:12px/1.5 "JetBrains Mono",monospace;color:var(--mute);margin:0}
+.count b{color:var(--acc);font-weight:700}
+</style>
+<main>
+  <div>
+    <div class="stage">
+      <canvas id="cv" role="img" aria-label="Animation ASCII"></canvas>
+      <div class="hud"><span id="hudL"></span><span id="hudR">clic : pause</span></div>
+    </div>
+  </div>
+  <aside>
+    <button class="btn big" id="surprise">Surprends-moi</button>
+    <div class="grp"><h2>Scène</h2><div class="chips" id="g-scene"></div></div>
+    <div class="grp"><h2>Météo</h2><div class="chips" id="g-weather"></div></div>
+    <div class="grp"><h2>Moment</h2><div class="chips" id="g-time"></div></div>
+    <div class="grp"><h2>Palette</h2><div class="chips" id="g-palette"></div></div>
+    <div class="grp"><h2>Caractères</h2><div class="chips" id="g-charset"></div></div>
+    <div class="grp">
+      <div class="row"><label for="speed">Vitesse</label><input type="range" id="speed" min="0" max="3" step="0.05" value="1"></div>
+      <div class="row"><label for="dens">Intensité</label><input type="range" id="dens" min="0" max="1" step="0.01" value="0.5"></div>
+    </div>
+    <div class="grp seed">
+      <h2>Graine et code de partage</h2>
+      <div class="row"><input id="code" spellcheck="false" aria-label="Code de l'œuvre"><button class="btn" id="dice" aria-label="Nouvelle graine">⟳</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="copy" style="flex:1">Copier le code</button><button class="btn" id="load" style="flex:1">Charger</button></div>
+    </div>
+    <p class="count" id="count"></p>
+  </aside>
+</main>
+
+<script>
+{
+const SCENES=[{id:'lampe',l:'Lampadaire'},{id:'vagues',l:'Vagues'},{id:'aurore',l:'Aurore'},{id:'ville',l:'Ville'}];
+const WEATHER=[{id:'rien',l:'Rien'},{id:'neige',l:'Neige'},{id:'pluie',l:'Pluie'},{id:'brume',l:'Brume'},{id:'lucioles',l:'Lucioles'}];
+const TIMES=[{id:'nuit',l:'Nuit',amb:0,gain:1,warm:0},{id:'aube',l:'Aube',amb:.07,gain:1,warm:.35},{id:'jour',l:'Jour',amb:.2,gain:1.1,warm:0},{id:'soir',l:'Crépuscule',amb:.05,gain:1,warm:.6}];
+const PALETTES=[
+ {id:'glacier',l:'Glacier',b:[120,200,255],a:[255,205,120]},
+ {id:'mono',l:'Mono',b:[200,200,205],a:[255,255,255]},
+ {id:'ambre',l:'Ambre',b:[255,160,60],a:[255,235,180]},
+ {id:'neon',l:'Néon',b:[40,70,255],a:[255,60,220]},
+ {id:'mousse',l:'Mousse',b:[110,220,150],a:[240,255,140]},
+ {id:'braise',l:'Braise',b:[255,80,50],a:[255,210,100]}];
+const CHARSETS=[{id:'classique',l:'Classique',r:' .:-=+*%8#@'},{id:'doux',l:'Doux',r:' .,:;ox0O@'},{id:'blocs',l:'Blocs',r:' ░▒▓█'},{id:'binaire',l:'Binaire',r:'  .:01'},{id:'points',l:'Points',r:' .·•●'}];
+
+const def={scene:'lampe',weather:'neige',time:'nuit',palette:'glacier',charset:'classique',seed:48213,speed:1,dens:.5};
+let st={...def};
+
+const $=i=>document.getElementById(i);
+const cv=$('cv'),ctx=cv.getContext('2d');
+
+// --- aléatoire et bruit
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function mkNoise(seed){
+  const r=mulberry(seed),a=[...Array(256).keys()];
+  for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  const p=new Uint8Array(512);for(let i=0;i<512;i++)p[i]=a[i&255];
+  const h=(x,y,z)=>p[p[p[x&255]+(y&255)]+(z&255)]/255;
+  const f=t=>t*t*(3-2*t),L=(a,b,t)=>a+(b-a)*t;
+  const N=(x,y,z=0)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),u=f(x-X),v=f(y-Y),w=f(z-Z);
+    return L(L(L(h(X,Y,Z),h(X+1,Y,Z),u),L(h(X,Y+1,Z),h(X+1,Y+1,Z),u),v),L(L(h(X,Y,Z+1),h(X+1,Y,Z+1),u),L(h(X,Y+1,Z+1),h(X+1,Y+1,Z+1),u),v),w)};
+  N.h=(x,y,z=0)=>h(x,y,z);return N;
+}
+const cl=v=>v<0?0:v>1?1:v;
+
+// --- scènes : chacune renvoie [luminosité, accent] pour une case
+const SC={
+ lampe:{init(r){return{lx:.25+r()*.5,ly:.22+r()*.12}},
+  f(u,y,t,S,N,A){
+    const dx=(u-S.lx)*A,dy=y-S.ly,fl=.8+.2*N(t*4,1.3)+(N(t*9,7)>.85?-.4:0);
+    if(Math.abs(dx)<.035&&Math.abs(dy)<.035)return[.75+.25*fl,1];
+    if(Math.abs(dy+.045)<.012&&Math.abs(dx)<.05)return[.35,0];
+    if(Math.abs(dx)<.012&&dy>.05)return[.42,0];
+    const d2=dx*dx+dy*dy,g=fl*.85*Math.exp(-d2*40);
+    let c=0;if(dy>0){const w=dy*.7+.01;c=Math.max(0,1-Math.abs(dx)/w)*Math.exp(-dy*1.6)*.55*fl}
+    let v=.04*N(u*9,y*9,t*.1)+g+c;
+    if(y>.84){v+=.06+.08*N(u*40,y*12)+Math.exp(-dx*dx*6)*.45*fl*(1-(y-.84)*2)}
+    return[v,cl((g+c)*1.5)]}},
+ vagues:{init(r){const a=.55+r()*.5;return{nx:Math.cos(a),ny:Math.sin(a),off:r()*.15-.07}},
+  f(u,y,t,S,N,A){
+    const X=u*A,ac=X*S.nx+y*S.ny-(A/2*S.nx+.5*S.ny),al=-X*S.ny+y*S.nx;
+    const edge=S.off+.05*Math.sin(t*.7)+.05*N(al*3,t*.25)-.02;
+    const d=ac-edge;
+    if(d<0){const w=Math.sin(d*45+t*2.2+N(al*3,d*4,t*.2)*5),n=N(al*6,d*9,t*.3);
+      const foam=Math.exp(-d*d*900)*(.55+.45*N(al*25,t*.8));
+      const fr=Math.exp(-d*d*120)*(N(al*12,d*20,t*.9)>.55?.45:0);
+      return[.1+.28*Math.max(0,w)*(1+d*1.5)+.35*n*n+foam*1.1+fr,0]}
+    const wet=Math.exp(-d*30);
+    return[.2+.12*N(u*40,y*40)-wet*.08+.08*N(u*4,y*4),.6]}},
+ aurore:{init(r){return{k:r()*100,yc:.18+r()*.12}},
+  f(u,y,t,S,N,A){
+    const rid=.66+.14*N(u*2.5+S.k,0)+.05*N(u*11+S.k,3);
+    if(y>rid){const snow=y-rid<.025*N(u*30,9)?.25:0;return[.05+.04*N(u*20,y*20)+snow,0]}
+    let v=.02;const cx=Math.floor(u*300),cy=Math.floor(y*160),h=N.h(cx,cy,5);
+    if(h>.985)v+=.3+.5*(.5+.5*Math.sin(t*3+h*900));
+    const yc=S.yc+.12*N(u*1.8,t*.08,S.k)+.04*Math.sin(u*6+t*.5);
+    const band=Math.exp(-(((y-yc)/.13)**2))*(y>yc-.05?1:.6),rays=.35+.65*N(u*30,t*.6);
+    const a=band*rays*(.6+.4*N(u*3,t*.2));
+    return[v+a*.95,cl(a*.9)]}},
+ ville:{init(r){const b=[];let x=-.02;while(x<1){const w=.03+r()*.07;b.push({x,w,top:.3+r()*.4,id:b.length});x+=w+r()*.008}
+   return{b,mx:.15+r()*.7,my:.1+r()*.12}},
+  f(u,y,t,S,N,A){
+    let B=null;for(const b of S.b)if(u>=b.x&&u<b.x+b.w){B=b;break}
+    if(y>.93)return[.1+.08*N(u*60,y*20)+(.15*N(u*20,t*.5))*(y-.93)*10,.3];
+    if(B&&y>B.top){
+      const lx=(u-B.x)/.012,ly=(y-B.top-.02)/.028,fx=lx-Math.floor(lx),fy=ly-Math.floor(ly);
+      if(ly>0&&fx>.3&&fy>.35&&u<B.x+B.w-.006){const h=N.h(B.id*7+Math.floor(lx),Math.floor(ly),2);
+        let on=h>.58;if(h>.95)on=Math.sin(t*1.5+h*99)>0;return on?[.55+.3*h,1]:[.015,0]}
+      return[0,0]}
+    const dx=(u-S.mx)*A,dy=y-S.my,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<.05)return[.95,0];
+    return[.08+.12*y+.18*Math.exp(-d*d*60),0]}}
+};
+
+// --- météo : particules
+let parts=[],partsKey='';
+function setupParts(W,H){
+  const k=st.weather+W+'x'+H+Math.round(st.dens*20);if(k===partsKey)return;partsKey=k;
+  const r=mulberry(st.seed+7),n=Math.round(W*H*({neige:.02,pluie:.018,lucioles:.003}[st.weather]||0)*(.2+st.dens*1.6));
+  parts=Array.from({length:n},()=>({x:r()*W,y:r()*H,s:.4+r(),p:r()*6.28}));
+}
+function stepParts(W,H,dt,t){
+  const w=st.weather;
+  for(const q of parts){
+    if(w==='neige'){q.y+=q.s*dt*7;q.x+=Math.sin(t*.8+q.p)*dt*2+dt*1.5}
+    else if(w==='pluie'){q.y+=q.s*dt*45+dt*25;q.x+=dt*14}
+    else if(w==='lucioles'){q.x+=Math.cos(t*.6+q.p*3)*dt*3;q.y+=Math.sin(t*.5+q.p*5)*dt*2}
+    if(q.y>=H){q.y-=H;q.x=Math.random()*W}if(q.x>=W)q.x-=W;if(q.x<0)q.x+=W;if(q.y<0)q.y+=H;
+  }
+}
+
+// --- rendu
+let W=0,H=0,cw=8,fs=13,dpr=1,S={},N=null,t=0,paused=false,last=0;
+const buckets=Array.from({length:64},()=>[]);
+function resize(){
+  const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=r.width*dpr;cv.height=r.height*dpr;
+  fs=Math.max(7,Math.min(13,r.width/105));ctx.font=fs+'px "JetBrains Mono",monospace';cw=ctx.measureText('M').width;
+  W=Math.min(170,Math.floor(r.width/cw));H=Math.floor(r.height/fs);partsKey='';
+}
+function rebuild(){N=mkNoise(st.seed);S=SC[st.scene].init(mulberry(st.seed));partsKey=''}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(!paused){t+=dt*st.speed;stepParts(W,H,dt*st.speed,t)}
+  draw();requestAnimationFrame(frame);
+}
+function draw(){
+  setupParts(W,H);
+  const sc=SC[st.scene],tm=TIMES.find(x=>x.id===st.time),pal=PALETTES.find(x=>x.id===st.palette),ramp=CHARSETS.find(x=>x.id===st.charset).r;
+  const A=(W*cw)/(H*fs),rl=ramp.length-1,fog=st.weather==='brume'?.3+st.dens*.6:0;
+  const ov=new Map();
+  if(st.weather==='neige')for(const q of parts)ov.set((q.y|0)*W+(q.x|0),[q.s>1.1?'*':q.s>.8?'+':'.',.55+q.s*.3,0]);
+  if(st.weather==='pluie')for(const q of parts){const b=(q.y|0)*W+(q.x|0);ov.set(b,['/',.5,0]);if(q.s>.9)ov.set(b-W-1,['/',.3,0])}
+  if(st.weather==='lucioles')for(const q of parts){const p=.5+.5*Math.sin(t*2.5+q.p*7);if(p>.25)ov.set((q.y|0)*W+(q.x|0),[p>.7?'●':'•',.5+.5*p,1])}
+  for(const b of buckets)b.length=0;
+  for(let j=0;j<H;j++){const y=j/H;for(let i=0;i<W;i++){
+    const u=i/W;let[v,a]=sc.f(u,y,t,S,N,A);
+    v=v*tm.gain+tm.amb*(1-y*.6);a=cl(a+tm.warm*Math.max(0,.55-y)*(1-v));
+    if(fog){const f=fog*(.35+.65*N(u*3-t*.05,y*5,t*.07));v=v*(1-f*.5)+f*.3;a*=1-f*.5}
+    let ch;const o=ov.get(j*W+i);
+    if(o){ch=o[0];v=Math.max(v,o[1]);a=Math.max(a,o[2])}
+    v=cl(v);
+    if(!ch){ch=ramp[Math.round(v*rl)];if(ch===' ')continue}
+    buckets[Math.round(v*15)*4+Math.round(a*3)].push(i,j,ch);
+  }}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.font=fs+'px "JetBrains Mono",monospace';ctx.textBaseline='top';
+  const ox=(cv.width/dpr-W*cw)/2,oy=(cv.height/dpr-H*fs)/2;
+  for(let k=0;k<64;k++){const B=buckets[k];if(!B.length)continue;
+    const v=(k>>2)/15,a=(k&3)/3,m=.22+.78*v,wh=v>.82?(v-.82)/.18*.7:0;
+    const c=pal.b.map((x,n)=>{const z=(x+(pal.a[n]-x)*a)*m;return Math.round(z+(255-z)*wh)});
+    ctx.fillStyle=`rgb(${c})`;
+    for(let n=0;n<B.length;n+=3)ctx.fillText(B[n+2],ox+B[n]*cw,oy+B[n+1]*fs);
+  }
+}
+
+// --- interface
+const groups={scene:SCENES,weather:WEATHER,time:TIMES,palette:PALETTES,charset:CHARSETS};
+function chips(){
+  for(const[k,arr]of Object.entries(groups)){
+    $('g-'+k).innerHTML=arr.map(o=>`<button data-k="${k}" data-v="${o.id}" aria-pressed="${st[k]===o.id}">${o.b?`<span class="sw" style="background:rgb(${o.b})"></span>`:''}${o.l}</button>`).join('');
+  }
+}
+const code=()=>[st.scene,st.weather,st.time,st.palette,st.charset,st.seed].join('-');
+function sync(rb){
+  chips();$('code').value=code();$('speed').value=st.speed;$('dens').value=st.dens;
+  const p=PALETTES.find(x=>x.id===st.palette);document.documentElement.style.setProperty('--acc',`rgb(${p.a})`);
+  const lbl=[SCENES,WEATHER,TIMES].map((a,i)=>a.find(o=>o.id===st[['scene','weather','time'][i]]).l).join(' · ');
+  $('hudL').textContent=lbl+' · #'+st.seed;cv.setAttribute('aria-label','Animation ASCII : '+lbl);
+  if(rb)rebuild();partsKey='';
+}
+document.querySelector('aside').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b)return;
+  const k=b.dataset.k;st[k]=b.dataset.v;sync(k==='scene');
+});
+const pick=a=>a[Math.floor(Math.random()*a.length)].id;
+$('surprise').onclick=()=>{st={...st,scene:pick(SCENES),weather:pick(WEATHER),time:pick(TIMES),palette:pick(PALETTES),charset:pick(CHARSETS),seed:Math.floor(Math.random()*1e5),dens:+(Math.random()*.8+.2).toFixed(2)};sync(true)};
+$('dice').onclick=()=>{st.seed=Math.floor(Math.random()*1e5);sync(true)};
+$('speed').oninput=e=>{st.speed=+e.target.value};
+$('dens').oninput=e=>{st.dens=+e.target.value;partsKey=''};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$('copy').textContent='Copié'}catch{$('code').select();$('copy').textContent='Sélectionné'}setTimeout(()=>$('copy').textContent='Copier le code',1400)};
+$('load').onclick=()=>{
+  const p=$('code').value.trim().toLowerCase().split('-');
+  const ok=(a,v)=>a.some(o=>o.id===v);
+  if(p.length===6&&ok(SCENES,p[0])&&ok(WEATHER,p[1])&&ok(TIMES,p[2])&&ok(PALETTES,p[3])&&ok(CHARSETS,p[4])&&/^\d+$/.test(p[5])){
+    Object.assign(st,{scene:p[0],weather:p[1],time:p[2],palette:p[3],charset:p[4],seed:+p[5]});sync(true);
+  }else{$('load').textContent='Code invalide';setTimeout(()=>$('load').textContent='Charger',1400)}
+};
+cv.onclick=()=>{paused=!paused;$('hudR').textContent=paused?'en pause':'clic : pause'};
+$('count').innerHTML=`${SCENES.length} scènes × ${WEATHER.length} météos × ${TIMES.length} moments × ${PALETTES.length} palettes × ${CHARSETS.length} jeux = <b>${(SCENES.length*WEATHER.length*TIMES.length*PALETTES.length*CHARSETS.length).toLocaleString('fr')}</b> combinaisons, × 100 000 graines = <b>${(SCENES.length*WEATHER.length*TIMES.length*PALETTES.length*CHARSETS.length*1e5/1e6).toLocaleString('fr')} millions</b> d'œuvres.`;
+
+const ro=new ResizeObserver(()=>resize());ro.observe(cv);
+const start=d=>{st={...def,...(d||{})};if(matchMedia('(prefers-reduced-motion:reduce)').matches&&!d)st.speed=.25;sync(true);resize();requestAnimationFrame(frame)};
+window.claude?.hot?.snapshot?.(()=>st);
+document.fonts.ready.then(()=>{resize();window.claude?.hot?.ready?window.claude.hot.ready(d=>start(d&&d.scene?d:null)):start(window.claude?.hot?.data)});
+}
+</script>
+</body>
+</html>
